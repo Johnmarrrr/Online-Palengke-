@@ -1,0 +1,296 @@
+/* CSS VARIABLES: Think of these as "constants" for colors.
+   They make it easy to change the theme in one place. */
+:root {
+    --primary-color: #27ae60;   /* Green theme */
+    --secondary-color: #2ecc71;
+    --dark-color: #2c3e50;
+    --light-color: #ecf0f1;
+    --danger-color: #e74c3c;    /* Red for errors/removal */
+    --border-style: 1px solid black;
+    --thick-border: 2px solid black;
+}
+
+/* RESET: Removing browser defaults so our design starts with a clean slate. */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    background-color: #ffffff;
+    color: var(--dark-color);
+}
+
+/* CONTAINER: Centers our content and keeps it from touching the screen edges. */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px;
+}
+
+header {
+    background: var(--primary-color);
+    color: white;
+    padding: 10px 0;
+    position: sticky; /* Keeps the header at the top while scrolling */
+    top: 0;
+    z-index: 100;
+    border-bottom: var(--thick-border);
+}
+
+header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.cart-icon {
+    cursor: pointer;
+    background: white;
+    color: black;
+    padding: 5px 15px;
+    border: var(--border-style);
+    font-weight: bold;
+}
+
+/* PRODUCT GRID: Using CSS Grid for a responsive layout. */
+.product-grid {
+    display: grid;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+/* DESKTOP VIEW: If screen is 1024px or wider, show 4 columns. */
+@media (min-width: 1024px) {
+    .product-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* MOBILE VIEW: If screen is 767px or narrower, show 1 column. */
+@media (max-width: 767px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* PRODUCT CARD: The box holding each item's info. */
+.product-card {
+    background: white;
+    border: var(--border-style);
+    display: flex;
+    flex-direction: column;
+}
+
+.product-image-container {
+    width: 100%;
+    height: 250px; /* Increased height for a bigger view */
+    border-bottom: var(--border-style);
+    overflow: hidden;
+    background-color: #f0f0f0; /* Light background for 'contain' empty space */
+}
+
+.product-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* Shows the WHOLE image without cropping */
+    padding: 10px; /* Small padding to keep it away from borders */
+}
+
+.product-info {
+    padding: 10px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.btn {
+    padding: 10px;
+    border: var(--border-style);
+    cursor: pointer;
+    font-weight: bold;
+    text-align: center;
+}
+
+.btn-primary { background: var(--primary-color); color: white; }
+.btn-secondary { background: #eee; color: black; }
+.btn-danger { background: var(--danger-color); color: white; }
+
+/* CART SIDEBAR: Cleaner, wider sidebar */
+.cart-sidebar {
+    position: fixed;
+    top: 0;
+    right: -400px;
+    width: 400px;
+    height: 100vh;
+    background: white;
+    z-index: 1000;
+    border-left: var(--thick-border);
+    transition: right 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.cart-sidebar.open {
+    right: 0;
+}
+
+@media (max-width: 450px) {
+    .cart-sidebar { width: 100%; right: -100%; }
+}
+
+.cart-header {
+    padding: 15px 20px;
+    border-bottom: var(--thick-border);
+    background: #f9f9f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.close-btn {
+    background: white;
+    border: var(--border-style);
+    font-size: 1.2rem;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.cart-items-container {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+/* Individual Cart Item Box */
+.cart-item {
+    padding: 12px;
+    margin-bottom: 12px;
+    border: var(--border-style);
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cart-item-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+}
+
+.cart-item-details {
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.cart-item-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #eee;
+    padding-top: 8px;
+    margin-top: 5px;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quantity-btn {
+    width: 25px;
+    height: 25px;
+    border: var(--border-style);
+    background: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.cart-summary {
+    padding: 20px;
+    border-top: var(--thick-border);
+    background: #f9f9f9;
+}
+
+.delivery-msg, .discount-msg {
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+    font-size: 1.3rem;
+    margin: 10px 0;
+    padding-top: 10px;
+    border-top: 1px dashed black;
+}
+
+/* Form Styles */
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.form-group input, .form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: var(--border-style);
+}
+
+.error-msg {
+    color: red;
+    font-size: 0.8rem;
+    display: block;
+    margin-top: 2px;
+}
+
+.hidden { display: none; }
+
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    z-index: 900;
+}
+
+.overlay.show { display: block; }
+
+.success-card {
+    border: var(--thick-border);
+    padding: 40px;
+    text-align: center;
+    max-width: 400px;
+    margin: 40px auto;
+}
+
+.summary-item {
+    border: var(--border-style);
+    padding: 10px;
+    margin-bottom: 5px;
+}
+
+.buyer-summary {
+    border: var(--border-style);
+    padding: 10px;
+    margin-top: 10px;
+    background: #eee;
+}

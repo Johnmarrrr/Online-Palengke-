@@ -1,0 +1,48 @@
+Online Palengke - Technical Answers
+
+1. PROJECT MANAGER RECOMMENDATION (Server Size & Hosting)
+To support 1,000 users per hour (approx. 17 users per minute), I recommend:
+- Hosting: Vercel, Netlify, or Firebase Hosting for the frontend (Static Content). These provide Global CDNs, ensuring low latency and high availability.
+- Backend/API: AWS Lambda (Serverless) or a small Node.js instance on a VPS (e.g., DigitalOcean Droplet with 2GB RAM / 1 vCPU).
+- Reasoning: 1,000 users per hour is a light to moderate load. Static hosting is cost-effective and highly scalable. Serverless functions handle spikes efficiently without the need for manual server management.
+
+2. DATABASE ADMINISTRATOR (Normalized Database Design)
+A normalized design (3NF) for this application includes:
+
+Table: Products
+- product_id (PK)
+- product_name
+- price
+- unit_type (piece/kilo)
+- image_path
+- stock_level
+
+Table: Buyers
+- buyer_id (PK)
+- buyer_name
+- email (Unique)
+- mobile_number
+- delivery_address
+
+Table: Orders
+- order_id (PK)
+- buyer_id (FK)
+- order_date
+- total_amount
+- discount_applied
+- status (Pending/Confirmed/Delivered)
+
+Table: Order_Items
+- order_item_id (PK)
+- order_id (FK)
+- product_id (FK)
+- quantity
+- subtotal
+
+3. APPLICATION ARCHITECT (System Process Flow)
+The process flow is as follows:
+1. Product Selection: Buyer browses the product grid. Clicking "Add to Cart" pushes the item to the cart array or increments quantity if it exists.
+2. Cart Management: The system dynamically calculates subtotals, grand totals, and checks for discount/delivery eligibility.
+3. Checkout Initiation: The buyer provides contact and delivery details. The system validates the input against specific formats (alpha-only names, numeric-only mobile, valid email).
+4. Order Summary: A final review screen displays all selected products, quantities, final total, and buyer details for verification.
+5. Order Completion: Upon confirmation, the cart is cleared (including localStorage), a success message is shown, and the user is returned to the main landing page.

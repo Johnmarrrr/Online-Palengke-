@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Palengke - Enhanced Version</title>
+    <!-- Linking our external CSS file for styling -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- HEADER: Contains the branding and the interactive cart button -->
+    <header>
+        <div class="container">
+            <h1>Online Palengke</h1>
+            <!-- The cart-toggle is a button that JavaScript will listen to -->
+            <div id="cart-toggle" class="cart-icon">
+                <span>🛒 Cart (<span id="cart-count">0</span>)</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- SECTION 1: LANDING PAGE 
+             This is where products are displayed. JS will inject items into 'product-grid'. -->
+        <section id="product-landing">
+            <h2>Our Products</h2>
+            <div id="product-grid" class="product-grid">
+                <!-- Products will be dynamically loaded here by script.js -->
+            </div>
+        </section>
+
+        <!-- SECTION 2: CART SIDEBAR
+             This is a hidden panel that slides in from the right. -->
+        <aside id="cart-section" class="cart-sidebar">
+            <div class="cart-header">
+                <h3>Shopping Cart</h3>
+                <button id="close-cart" class="close-btn">&times;</button>
+            </div>
+            <!-- This container holds the list of items the user added -->
+            <div id="cart-items" class="cart-items-container">
+                <!-- Cart items will be dynamically loaded here -->
+            </div>
+            <!-- The summary area shows the totals and checkout button -->
+            <div class="cart-summary">
+                <div id="delivery-message" class="delivery-msg"></div>
+                <div id="discount-message" class="discount-msg"></div>
+                <div class="total-row">
+                    <span>Grand Total:</span>
+                    <span id="grand-total">₱0.00</span>
+                </div>
+                <button id="clear-cart-btn" class="btn btn-secondary">Clear Cart</button>
+                <button id="checkout-btn" class="btn btn-primary">Checkout</button>
+            </div>
+        </aside>
+
+        <!-- SECTION 3: CHECKOUT FORM
+             This section is hidden by default using the 'hidden' class. -->
+        <section id="checkout-section" class="hidden">
+            <h2>Checkout Details</h2>
+            <form id="checkout-form">
+                <!-- Form Group: Combines a label, input, and an error span for validation -->
+                <div class="form-group">
+                    <label for="buyer-name">Buyer Name:</label>
+                    <input type="text" id="buyer-name" placeholder="Enter alphabetical characters only">
+                    <!-- Error messages will appear inside this span -->
+                    <span id="name-error" class="error-msg"></span>
+                </div>
+                <div class="form-group">
+                    <label for="buyer-email">Email Address:</label>
+                    <input type="email" id="buyer-email" placeholder="Enter valid email format">
+                    <span id="email-error" class="error-msg"></span>
+                </div>
+                <div class="form-group">
+                    <label for="buyer-mobile">Mobile Number:</label>
+                    <input type="tel" id="buyer-mobile" placeholder="e.g. 09123456789">
+                    <span id="mobile-error" class="error-msg"></span>
+                </div>
+                <div class="form-group">
+                    <label for="delivery-address">Delivery Address:</label>
+                    <textarea id="delivery-address" placeholder="Delivery address is required"></textarea>
+                    <span id="address-error" class="error-msg"></span>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="back-to-cart" class="btn btn-secondary">Back to Cart</button>
+                    <button type="submit" class="btn btn-primary">Review Order</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- SECTION 4: ORDER SUMMARY
+             The final review before the user confirms the purchase. -->
+        <section id="summary-section" class="hidden">
+            <h2>Order Summary</h2>
+            <div id="summary-details">
+                <!-- Data from the cart and form will be injected here -->
+            </div>
+            <div class="form-actions">
+                <button id="edit-details" class="btn btn-secondary">Edit Details</button>
+                <button id="confirm-order" class="btn btn-primary">Confirm Order</button>
+            </div>
+        </section>
+
+        <!-- SECTION 5: SUCCESS PAGE
+             Shown only after 'Confirm Order' is clicked. -->
+        <section id="success-section" class="hidden">
+            <div class="success-card">
+                <h2>Order Successful!</h2>
+                <p>Thank you for shopping at Online Palengke.</p>
+                <button id="return-home" class="btn btn-primary">Return to Landing Page</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- OVERLAY: The dark background when the cart is open -->
+    <div id="overlay" class="overlay"></div>
+
+    <!-- Linking our JavaScript logic -->
+    <script src="script.js"></script>
+</body>
+</html>
