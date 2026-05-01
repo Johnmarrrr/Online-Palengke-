@@ -68,8 +68,9 @@ function renderProducts() {
                     <input type="number" 
                            id="qty-input-${product.id}" 
                            value="1" 
-                           min="1" 
+                           min="${product.type === 'piece' ? '1' : '0.01'}" 
                            step="${product.type === 'piece' ? '1' : '0.01'}"
+                           inputmode="${product.type === 'piece' ? 'numeric' : 'decimal'}"
                            class="qty-field">
                 </div>
                 <button class="btn btn-primary add-to-cart-btn" data-id="${product.id}">Add to Cart</button>
@@ -90,18 +91,25 @@ function addToCart(productId) {
     const qtyInput = document.getElementById(`qty-input-${productId}`);
     let requestedQty = parseFloat(qtyInput.value) || 1;
 
-    // Enforce whole numbers for pieces
-    if (product.type === 'piece') requestedQty = Math.round(requestedQty);
-    if (requestedQty < 1) requestedQty = 1;
+    // Enforce Requirements: Piece = Whole (min 1), Kilo = Decimal (min 0.01)
+    if (product.type === 'piece') {
+        requestedQty = Math.max(1, Math.round(requestedQty));
+    } else {
+        requestedQty = Math.max(0.01, parseFloat(requestedQty.toFixed(2)));
+    }
 
     if (existingItem) {
         existingItem.quantity += requestedQty;
+        // Round to 2 decimal places to avoid floating point issues
+        if (product.type === 'kilo') {
+            existingItem.quantity = parseFloat(existingItem.quantity.toFixed(2));
+        }
     } else {
         cart.push({ ...product, quantity: requestedQty });
     }
     
     // Reset input to 1 after adding
-    qtyInput.value = 1;
+    qtyInput.value = "1";
     
     updateCartUI(); 
 }
@@ -114,13 +122,15 @@ function updateQuantity(id, change) {
     const item = cart.find(i => i.id === id);
     if (!item) return;
 
-    let newQuantity = item.quantity + change;
+    // Use smaller increments for kilo items (0.10kg) and 1 for piece items
+    const step = item.type === 'kilo' ? 0.1 : 1;
+    let newQuantity = item.quantity + (change * step);
     
-    // Constraint: Piece items must be whole numbers, Kilo can be decimal
+    // Constraint: Piece items must be whole numbers (min 1), Kilo can be decimal (min 0.01)
     if (item.type === 'piece') {
         newQuantity = Math.max(1, Math.round(newQuantity));
     } else {
-        newQuantity = Math.max(1, parseFloat(newQuantity.toFixed(2)));
+        newQuantity = Math.max(0.01, parseFloat(newQuantity.toFixed(2)));
     }
 
     item.quantity = newQuantity;
@@ -138,11 +148,11 @@ function handleManualQtyChange(id, value) {
     let newQty = parseFloat(value);
     
     // Handle invalid or empty input
-    if (isNaN(newQty) || newQty < 1) {
-        newQty = 1;
+    if (isNaN(newQty) || (item.type === 'piece' && newQty < 1) || (item.type === 'kilo' && newQty < 0.01)) {
+        newQty = item.type === 'piece' ? 1 : 0.01;
     }
 
-    // Enforce Requirement 2: Piece = Whole, Kilo = Decimal
+    // Enforce Requirements: Piece = Whole, Kilo = Decimal
     if (item.type === 'piece') {
         newQty = Math.round(newQty);
     } else {
@@ -181,9 +191,10 @@ function updateCartUI() {
                     <input type="number" 
                            class="qty-edit-input" 
                            data-id="${item.id}" 
-                           value="${item.quantity}" 
-                           min="1" 
-                           step="${item.type === 'piece' ? '1' : '0.01'}">
+                           value="${item.type === 'kilo' ? item.quantity.toFixed(2) : item.quantity}" 
+                           min="${item.type === 'piece' ? '1' : '0.01'}" 
+                           step="${item.type === 'piece' ? '1' : '0.01'}"
+                           inputmode="${item.type === 'piece' ? 'numeric' : 'decimal'}">
                     <button class="quantity-btn increase-qty" data-id="${item.id}">+</button>
                 </div>
                 <button class="btn btn-danger remove-item" data-id="${item.id}" style="padding: 2px 8px; font-size: 0.8rem;">Remove</button>
@@ -196,12 +207,16 @@ function updateCartUI() {
     // ... (rest of function remains same)
 
     // DYNAMIC DELIVERY MESSAGE: Based on ₱300 threshold
-    if (subtotal >= 300) {
-        deliveryMessage.innerText = "You qualify for free delivery";
+    const threshold = 300;
+    if (subtotal >= threshold) {
+        deliveryMessage.innerText = "🎉 You qualify for FREE delivery!";
         deliveryMessage.style.color = "green";
     } else if (subtotal > 0) {
-        deliveryMessage.innerText = "Delivery fee applies";
-        deliveryMessage.style.color = "red";
+        const needed = threshold - subtotal;
+        deliveryMessage.innerText = `Add ₱${needed.toFixed(2)} more to get FREE delivery!`;
+        deliveryMessage.style.color = "#e67e22"; // Orange for awareness
+    } else {
+        deliveryMessage.innerText = "";
     }
 
     // BONUS: Apply 10% discount if total > 500
@@ -312,7 +327,7 @@ function setupEventListeners() {
     });
 
     // Handle manual typing in the cart quantity input fields
-    cartItemsContainer.addEventListener('input', (e) => {
+    cartItemsContainer.addEventListener('change', (e) => {
         if (e.target.classList.contains('qty-edit-input')) {
             const id = parseInt(e.target.getAttribute('data-id'));
             handleManualQtyChange(id, e.target.value);
@@ -382,7 +397,7 @@ function renderSummary() {
         <div class="summary-items">
             ${cart.map(item => `
                 <div class="summary-item">
-                    <span>${item.name} (${item.quantity} ${item.type})</span>
+                    <span>${item.name} (${item.type === 'kilo' ? item.quantity.toFixed(2) : item.quantity} ${item.type})</span>
                     <span style="float: right;">₱${(item.price * item.quantity).toFixed(2)}</span>
                 </div>
             `).join('')}

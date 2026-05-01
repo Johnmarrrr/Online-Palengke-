@@ -63,6 +63,13 @@ header .container {
     margin-top: 20px;
 }
 
+/* TABLET VIEW: If screen is between 768px and 1023px, show 2 columns. */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 /* DESKTOP VIEW: If screen is 1024px or wider, show 4 columns. */
 @media (min-width: 1024px) {
     .product-grid {
@@ -83,6 +90,12 @@ header .container {
     border: var(--border-style);
     display: flex;
     flex-direction: column;
+    transition: transform 0.2s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
 }
 
 .product-image-container {
@@ -106,6 +119,22 @@ header .container {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    text-align: center;
+}
+
+.qty-input-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.qty-field {
+    width: 70px;
+    padding: 5px;
+    border: var(--border-style);
+    text-align: center;
 }
 
 .btn {
@@ -133,6 +162,7 @@ header .container {
     transition: right 0.3s ease;
     display: flex;
     flex-direction: column;
+    box-shadow: -5px 0 15px rgba(0,0,0,0.2);
 }
 
 .cart-sidebar.open {
